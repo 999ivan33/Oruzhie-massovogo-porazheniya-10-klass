@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест: Невидимые угрозы и твой щит защиты (РХБЗ) — 10 класс</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Базовые стили и антикопирование */
+    :root {
+      --bg-main: #0f141c;
+      --bg-card: #161e2a;
+      --bg-elevated: #1d2737;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-rad: #d99b26;
+      --accent-chem: #14967d;
+      --accent-bio: #3b7dd8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Разрешаем выделение и ввод только в полях формы регистрации и ответа на кейс */
+    input, textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(217, 155, 38, 0.07), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(20, 150, 125, 0.07), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(59, 125, 216, 0.07), transparent 45%);
+    }
+
+    /* Эффект защиты при потере фокуса / попытке скриншота */
+    .security-blurred #app-container {
+      filter: blur(16px) brightness(0.45);
+      transition: filter 0.12s ease;
+    }
+
+    #security-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(10, 14, 20, 0.86);
+      backdrop-filter: blur(10px);
+    }
+
+    #security-shield.active {
+      display: flex;
+    }
+
+    /* Запрет печати */
+    @media print {
+      body {
+        display: none !important;
+      }
+    }
+
+    .card-surface {
+      background: linear-gradient(180deg, rgba(26, 35, 49, 0.92) 0%, rgba(19, 26, 37, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .option-card {
+      background: rgba(29, 39, 55, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-card:hover {
+      border-color: rgba(226, 232, 240, 0.35);
+      background: rgba(36, 49, 69, 0.85);
+    }
+
+    .option-card.selected {
+      border-color: #60a5fa;
+      background: rgba(59, 125, 216, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+    }
+
+    .fade-in {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30">
+
+  <!-- Экран-защита при потере фокуса / попытке скриншота -->
+  <div id="security-shield" role="alert" aria-live="assertive">
+    <div class="card-surface max-w-md w-full rounded-2xl p-6 text-center border border-amber-400/30">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
+        <!-- Иконка щита -->
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+        </svg>
+      </div>
+      <h2 class="text-lg font-semibold text-slate-100 mb-2">Режим защиты контента активен</h2>
+      <p id="shield-reason" class="text-sm text-slate-300 leading-relaxed mb-5">
+        Во время работы с тестом копирование, съёмка экрана и переключение окон ограничиваются. Вернитесь к тесту для продолжения.
+      </p>
+      <button
+        id="btn-resume-shield"
+        type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm transition cursor-pointer"
+      >
+        Продолжить тест
+      </button>
+    </div>
+  </div>
+
+  <!-- Основной контейнер приложения -->
+  <div id="app-container" class="min-h-screen flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+
+    <!-- Верхняя панель статуса -->
+    <header class="mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <!-- Визуальный логотип-щит РХБЗ -->
+          <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-white/10 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.5L4.5 6v5.5c0 5.2 3.2 9.8 7.5 11 4.3-1.2 7.5-5.8 7.5-11V6L12 2.5z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              10 класс • Визуальный код безопасности
+            </div>
+            <h1 class="text-base sm:text-lg font-semibold text-slate-100 leading-snug">
+              Невидимые угрозы и твой щит защиты (РХБЗ)
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="student-badge" class="hidden px-3 py-1.5 rounded-lg bg-slate-800/80 border border-white/10 text-slate-300 font-medium"></span>
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Защита активна
+          </span>
+        </div>
+      </div>
+
+      <!-- Прогресс-бар (виден во время теста) -->
+      <div id="progress-wrapper" class="hidden mt-4">
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-300 mb-2">
+          <span id="question-counter" class="font-semibold text-slate-100">Вопрос 1 из 24</span>
+          <span id="block-label" class="text-slate-400">Блок 1 из 6</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden border border-white/5">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-500 via-teal-400 to-sky-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Рабочая область экранов -->
+    <main class="flex-1 flex flex-col justify-center">
+
+      <!-- ЭКРАН 1: Регистрация ученика и краткий визуальный брифинг -->
+      <section id="start-screen" class="card-surface rounded-2xl p-6 sm:p-8 fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Левая колонка: данные ученика -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-400/25 mb-2">
+                Шаг 1 • Регистрация участника
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-100">
+                Ввод данных перед началом теста
+              </h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                Укажите фамилию, имя и класс. Эти данные, тема урока и итоговый результат по 24 заданиям будут зафиксированы на итоговом экране.
+              </p>
+            </div>
+
+            <form id="registration-form" class="space-y-4" novalidate>
+              <div>
+                <label for="lastName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Фамилия *
+                </label>
+                <input
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  required
+                  placeholder="Например: Соколов"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="firstName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Имя *
+                  </label>
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    required
+                    placeholder="Например: Артём"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label for="className" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Класс *
+                  </label>
+                  <input
+                    id="className"
+                    name="className"
+                    type="text"
+                    required
+                    placeholder="Например: 10А"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div id="form-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs sm:text-sm"></div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-950/50 transition cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>Начать тест (24 вопроса)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Правая колонка: визуальный ориентир РХБЗ и правило СТОП — СМОТРЮ — ДЕЙСТВУЮ -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/65 border border-white/10">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Визуальные якоря трёх модулей защиты
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Р -->
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/25">
+                  <div class="flex items-center gap-2 text-amber-300 font-bold text-sm mb-1">
+                    <span class="w-6 h-6 rounded-lg bg-amber-500/20 flex items-center justify-center text-xs">Р</span>
+                    <span>Радиация</span>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Стена, укрытие, расстояние, время, герметизация и санобработка.
+                  </p>
+                </div>
+
+                <!-- Х -->
+                <div class="p-3.5 rounded-xl bg-teal-500/10 border border-teal-400/25">
+                  <div class="flex items-center gap-2 text-teal-300 font-bold text-sm mb-1">
+                    <span class="w-6 h-6 rounded-lg bg-teal-500/20 flex items-center justify-center text-xs">Х</span>
+                    <span>Химия</span>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Защита дыхания, выход перпендикулярно ветру и на возвышенность.
+                  </p>
+                </div>
+
+                <!-- Б -->
+                <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-400/25">
+                  <div class="flex items-center gap-2 text-sky-300 font-bold text-sm mb-1">
+                    <span class="w-6 h-6 rounded-lg bg-blue-500/20 flex items-center justify-center text-xs">Б</span>
+                    <span>Биология</span>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Барьер чистоты, дистанция, СИЗОД, гигиена и контроль симптомов.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/65 border border-white/10 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Универсальный алгоритм
+                </span>
+                <span class="text-xs text-sky-300 font-semibold">СТОП • СМОТРЮ • ДЕЙСТВУЮ</span>
+              </div>
+              <ul class="text-xs sm:text-sm text-slate-300 space-y-2 leading-relaxed">
+                <li class="flex items-start gap-2">
+                  <span class="text-sky-400 font-bold">•</span>
+                  <span><strong>24 задания</strong> выдаются строго по одному (6 форматов: выбор, множественный выбор, соответствие, порядок, верно/неверно, аналитические кейсы).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-sky-400 font-bold">•</span>
+                  <span>После отправки ответа открывается разбор; возврат к прошлым вопросам не предусмотрен.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-sky-400 font-bold">•</span>
+                  <span>Шкала оценки: <strong>85–100% — «5»</strong>, <strong>68–84% — «4»</strong>, <strong>50–67% — «3»</strong>, <strong>менее 50% — «2»</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 2: Пошаговое прохождение вопроса -->
+      <section id="quiz-screen" class="hidden card-surface rounded-2xl p-5 sm:p-8 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="q-type-badge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/25"></span>
+          <span id="q-points-badge" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-white/10"></span>
+        </div>
+
+        <h2 id="q-title" class="text-lg sm:text-xl font-bold text-slate-100 mb-2 leading-snug"></h2>
+        <p id="q-prompt" class="text-sm sm:text-base text-slate-300 mb-6 leading-relaxed"></p>
+
+        <!-- Контейнер интерактивных элементов вопроса -->
+        <div id="q-interaction" class="space-y-3 mb-6"></div>
+
+        <!-- Сообщение об ошибке валидации ответа -->
+        <div id="q-validation-msg" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm"></div>
+
+        <!-- Блок мгновенной обратной связи после проверки ответа -->
+        <div id="q-feedback" class="hidden mb-6 p-4 sm:p-5 rounded-2xl border"></div>
+
+        <!-- Кнопки управления шагом -->
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-white/10">
+          <button
+            id="btn-submit-answer"
+            type="button"
+            class="py-3 px-6 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm transition cursor-pointer"
+          >
+            Проверить ответ
+          </button>
+          <button
+            id="btn-next-question"
+            type="button"
+            class="hidden py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition cursor-pointer flex items-center gap-2"
+          >
+            <span id="btn-next-label">Следующий вопрос</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 3: Итоговый экран (оптимизирован для чёткого скриншота) -->
+      <section id="result-screen" class="hidden card-surface rounded-2xl p-6 sm:p-8 fade-in border border-sky-400/25">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-sky-400 font-semibold mb-1">
+              Итоговый протокол тестирования • 10 класс
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-100">
+              Тема урока: «Невидимые угрозы и твой щит защиты (РХБЗ)»
+            </h2>
+          </div>
+          <div id="res-grade-pill" class="px-4 py-2.5 rounded-2xl border text-center shrink-0"></div>
+        </div>
+
+        <!-- Карточка ученика и сводка количества вопросов -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10">
+            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Ученик и класс</div>
+            <div id="res-student-name" class="text-base font-bold text-slate-100"></div>
+            <div id="res-student-class" class="text-sm text-sky-300 font-medium mt-0.5"></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10">
+            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Выдано / всего вопросов</div>
+            <div id="res-questions-count" class="text-base font-bold text-slate-100">24 из 24</div>
+            <div id="res-answered-detail" class="text-xs text-slate-400 mt-1"></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/75 border border-white/10">
+            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Баллы, процент и дата</div>
+            <div id="res-score-percent" class="text-base font-bold text-slate-100"></div>
+            <div id="res-timestamp" class="text-xs text-slate-400 mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Сводка по 6 смысловым блокам -->
+        <div class="mb-6">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+            Результаты по блокам заданий (по 4 вопроса в каждом)
+          </h3>
+          <div id="res-blocks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Короткий педагогический комментарий -->
+        <div id="res-comment" class="p-4 rounded-xl bg-slate-900/60 border border-white/10 text-sm text-slate-300 leading-relaxed mb-6"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+          <div class="text-xs text-slate-400">
+            Сделайте скриншот этого экрана для фиксации результата по теме РХБЗ.
+          </div>
+          <button
+            id="btn-restart"
+            type="button"
+            class="py-2.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-sm border border-white/10 transition cursor-pointer"
+          >
+            Пройти заново
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Нижний колонтитул -->
+    <footer class="mt-8 pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Оружие массового поражения: радиационная, химическая, биологическая защита</span>
+      <span>Пошаговый контроль знаний • 24 вопроса</span>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Банк из 24 вопросов (6 блоков по 4 задания), уровень 10 класса (средний / выше среднего).
+     * Типы вопросов:
+     * - single: выбор одного варианта
+     * - multiple: выбор всех верных вариантов
+     * - matching: сопоставление левых пунктов с правыми
+     * - sequence: восстановление порядка шагов
+     * - tf_explain: верно/неверно + краткое обоснование
+     * - case: ситуационный кейс с проверкой по смысловым критериям + самопроверкой
+     */
+    const QUESTIONS = [
+      // === БЛОК 1: Выбор одного верного ответа ===
+      {
+        id: 1,
+        blockIndex: 0,
+        blockName: "Блок 1. Выбор одного верного ответа",
+        type: "single",
+        typeLabel: "Выбор одного варианта",
+        points: 2,
+        title: "Радиационная защита (Р): выбор помещения",
+        prompt: "При радиационной аварии ключевой фактор снижения дозы внешнего облучения при нахождении в здании — не только толщина стен, но и выбор помещения. Какое решение для 10-классника наиболее рационально на первом этапе?",
+        options: [
+          "Занять комнату на верхнем этаже с панорамными окнами для обзора обстановки",
+          "Перейти во внутреннее помещение без окон или в заглублённое укрытие и минимизировать время пребывания в зоне риска",
+          "Открыть окна на проветривание, чтобы снизить концентрацию радиоактивной пыли в воздухе",
+          "Выйти на улицу против ветра, ориентируясь по визуальным сигналам прохожих"
+        ],
+        correctIndex: 1,
+        explanation: "Радиация ослабляется за счёт толстых преград/укрытия, расстояния и сокращения времени пребывания в опасной зоне; окна и проветривание усиливают риск проникновения радиоактивной пыли."
+      },
+      {
+        id: 2,
+        blockIndex: 0,
+        blockName: "Блок 1. Выбор одного верного ответа",
+        type: "single",
+        typeLabel: "Выбор одного варианта",
+        points: 2,
+        title: "Химическая защита (Х): направление выхода из зоны",
+        prompt: "При выбросе аварийно химически опасного вещества (АХОВ) с плотностью паров выше воздуха при слабом ветре безопасное направление выхода из зоны заражения при отсутствии иных указаний:",
+        options: [
+          "Строго по направлению ветра в низину или овраг",
+          "Перпендикулярно направлению ветра с выходом на возвышенность или верхние этажи",
+          "Навстречу ветру по ближайшему подземному переходу",
+          "Вдоль линии электропередачи до ближайшего водоёма"
+        ],
+        correctIndex: 1,
+        explanation: "Выход перпендикулярно ветру позволяет быстрее покинуть шлейф облака, а подъём на возвышенность/верхние этажи помогает уйти от тяжёлых газов, скапливающихся в низинах."
+      },
+      {
+        id: 3,
+        blockIndex: 0,
+        blockName: "Блок 1. Выбор одного верного ответа",
+        type: "single",
+        typeLabel: "Выбор одного варианта",
+        points: 2,
+        title: "Биологическая защита (Б): системный барьер",
+        prompt: "Какой принцип биологической защиты критически важен при работе в очаге инфекции или при риске аэрозольного и контактного заражения?",
+        options: [
+          "Однократное проветривание помещения без обработки поверхностей",
+          "Комбинация барьерной защиты (СИЗОД/перчатки), санитарной обработки, дистанции и контроля симптомов",
+          "Использование только тканевой повязки без соблюдения гигиены рук и обработки предметов",
+          "Отказ от информирования взрослых при лёгком недомогании, чтобы не создавать лишней тревоги"
+        ],
+        correctIndex: 1,
+        explanation: "Биологическая защита работает комплексно: барьеры дыхания и кожи, гигиена рук/поверхностей, дистанция и своевременное реагирование на симптомы."
+      },
+      {
+        id: 4,
+        blockIndex: 0,
+        blockName: "Блок 1. Выбор одного верного ответа",
+        type: "single",
+        typeLabel: "Выбор одного варианта",
+        points: 2,
+        title: "Визуальный код для слабослышащих",
+        prompt: "Почему при отработке сигналов оповещения для слабослышащих учащихся нельзя полагаться исключительно на звуковую сирену?",
+        options: [
+          "Звуковые сигналы не распространяются в закрытых помещениях",
+          "Звуковой канал не обеспечивает надёжного приёма информации, поэтому критичны визуальные дублёры: световые табло, стробоскопы, жесты, карточки и чёткие инструкции",
+          "Сирены применяются только при биологической угрозе",
+          "Визуальные сигналы заменяют необходимость любых средств индивидуальной защиты"
+        ],
+        correctIndex: 1,
+        explanation: "Для слабослышащих ключевым каналом считывания обстановки является зрение — световые индикаторы, знаки, жесты и наглядные алгоритмы должны работать как полноценный основной код."
+      },
+
+      // === БЛОК 2: Множественный выбор ===
+      {
+        id: 5,
+        blockIndex: 1,
+        blockName: "Блок 2. Множественный выбор",
+        type: "multiple",
+        typeLabel: "Выберите ВСЕ верные варианты",
+        points: 2,
+        title: "Комплекс мер при радиационном загрязнении местности",
+        prompt: "Какие действия относятся к грамотной радиационной защите после входа в укрытие или помещение? Отметьте все верные пункты.",
+        options: [
+          "Герметизация окон и дверей, отключение приточной вентиляции",
+          "Снятие верхней пыльной одежды и проведение санитарной обработки открытых участков кожи",
+          "Употребление воды из открытых источников после визуальной проверки её прозрачности",
+          "Ориентация на официальные визуальные сообщения и команды ответственных лиц"
+        ],
+        correctIndices: [0, 1, 3],
+        explanation: "Верны герметизация/отключение вентиляции, снятие пыльной одежды с санобработкой и опора на официальные сигналы. Прозрачность воды не гарантирует её радиационной безопасности."
+      },
+      {
+        id: 6,
+        blockIndex: 1,
+        blockName: "Блок 2. Множественный выбор",
+        type: "multiple",
+        typeLabel: "Выберите ВСЕ верные варианты",
+        points: 2,
+        title: "Признаки и факторы химической опасности",
+        prompt: "Что может указывать на химическую угрозу или усиливать риск поражения? Отметьте все верные пункты.",
+        options: [
+          "Необычный стелющийся туман, дым или маслянистые/едкие следы на поверхностях",
+          "Резкое раздражение слизистых глаз, першение, кашель или внезапное головокружение",
+          "Полное отсутствие запаха у некоторых опасных веществ (опасность «незаметного» поражения)",
+          "Исключительно звуковой хлопок без каких-либо визуальных или физических признаков"
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: "Опасность выдают необычные облака/следы и реакция организма, но часть веществ не имеет запаха или притупляет обоняние — поэтому важно учитывать визуальные знаки и обстановку."
+      },
+      {
+        id: 7,
+        blockIndex: 1,
+        blockName: "Блок 2. Множественный выбор",
+        type: "multiple",
+        typeLabel: "Выберите ВСЕ верные варианты",
+        points: 2,
+        title: "Средства защиты и их функциональные границы",
+        prompt: "Какие утверждения о средствах защиты верны? Отметьте все верные пункты.",
+        options: [
+          "Фильтрующий противогаз защищает органы дыхания, глаза и кожу лица",
+          "Противоаэрозольный респиратор сам по себе не заменяет полноценную защиту кожи от капельно-жидких ОВ",
+          "Средства защиты кожи (СЗК) делятся на изолирующие и фильтрующие",
+          "Любой респиратор нейтрализует радиоактивное излучение гамма-спектра"
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: "Противогаз закрывает лицо целиком, респиратор защищает дыхательные пути от аэрозолей/пыли, а СЗК бывают изолирующими и фильтрующими. Гамма-излучение респиратором не блокируется."
+      },
+      {
+        id: 8,
+        blockIndex: 1,
+        blockName: "Блок 2. Множественный выбор",
+        type: "multiple",
+        typeLabel: "Выберите ВСЕ верные варианты",
+        points: 2,
+        title: "Алгоритм «СТОП — СМОТРЮ — ДЕЙСТВУЮ»",
+        prompt: "Какие элементы входят в прикладную логику этого правила для слабослышащего старшеклассника? Отметьте все верные пункты.",
+        options: [
+          "«СТОП» — кратковременная пауза для оценки обстановки вместо хаотичного бега",
+          "«СМОТРЮ» — считывание знаков, световых индикаторов, жестов, направления ветра и путей эвакуации",
+          "«ДЕЙСТВУЮ» — выполнение осмысленного алгоритма защиты и быстрая коммуникация со взрослыми/группой",
+          "«ДЕЙСТВУЮ» — немедленный выход в эпицентр для проверки обстановки"
+        ],
+        correctIndices: [0, 1, 2],
+        explanation: "Правило «СТОП — СМОТРЮ — ДЕЙСТВУЮ» строится на паузе, визуальном сканировании среды и выверенном действии в координации со взрослыми и группой."
+      },
+
+      // === БЛОК 3: Установление соответствия ===
+      {
+        id: 9,
+        blockIndex: 2,
+        blockName: "Блок 3. Установление соответствия",
+        type: "matching",
+        typeLabel: "Установление соответствия",
+        points: 3,
+        title: "Компонент РХБЗ ↔ Основной характер угрозы",
+        prompt: "Сопоставьте каждый компонент системы РХБЗ с характерным для него поражающим фактором или угрозой.",
+        leftItems: [
+          "1) Радиационная защита (Р)",
+          "2) Химическая защита (Х)",
+          "3) Биологическая защита (Б)"
+        ],
+        rightOptions: [
+          "А) Токсичные газы, пары, аэрозоли и отравляющие вещества",
+          "Б) Патогенные микроорганизмы, вирусы, токсины биологического происхождения",
+          "В) Ионизирующее излучение и радиоактивные вещества/пыль"
+        ],
+        correctMap: [2, 0, 1],
+        explanation: "Радиационная защита направлена против ионизирующего излучения и радиоактивной пыли (В), химическая — против токсичных газов/паров/ОВ (А), биологическая — против патогенов и биотоксинов (Б)."
+      },
+      {
+        id: 10,
+        blockIndex: 2,
+        blockName: "Блок 3. Установление соответствия",
+        type: "matching",
+        typeLabel: "Установление соответствия",
+        points: 3,
+        title: "Фактор угрозы ↔ Ключевой защитный принцип",
+        prompt: "Сопоставьте тип угрозы с ведущим защитным принципом и визуальным образом.",
+        leftItems: [
+          "1) Внешнее излучение и радиоактивная пыль",
+          "2) Облако тяжёлого токсичного газа",
+          "3) Инфекционный агент в среде"
+        ],
+        rightOptions: [
+          "А) «Барьер чистоты»: гигиена, изоляция/дистанция, СИЗОД и контроль симптомов",
+          "Б) «Стена, дистанция, время и герметизация» + санитарная обработка",
+          "В) «Выход перпендикулярно ветру и на возвышенность» + защита дыхания"
+        ],
+        correctMap: [1, 2, 0],
+        explanation: "При радиации важны преграда/укрытие, дистанция, время и герметизация (Б); при химическом облаке — защита дыхания и выход вбок от ветра на возвышенность (В); при биоугрозе — барьеры и гигиена (А)."
+      },
+      {
+        id: 11,
+        blockIndex: 2,
+        blockName: "Блок 3. Установление соответствия",
+        type: "matching",
+        typeLabel: "Установление соответствия",
+        points: 3,
+        title: "Класс средств защиты ↔ Функциональное назначение",
+        prompt: "Сопоставьте группу средств защиты с её основной задачей.",
+        leftItems: [
+          "1) СИЗОД (противогаз / респиратор)",
+          "2) СЗК (защитная одежда, перчатки, обувь)",
+          "3) Приборы контроля и визуального оповещения"
+        ],
+        rightOptions: [
+          "А) Защита кожных покровов и одежды от контакта с опасными веществами",
+          "Б) Защита органов дыхания (и при конструктивной возможности — глаз и лица)",
+          "В) Измерение параметров среды (например, радиации) и передача сигналов/данных"
+        ],
+        correctMap: [1, 0, 2],
+        explanation: "СИЗОД защищают дыхание (и глаза/лицо в противогазе), СЗК — кожные покровы и одежду, а приборы контроля и оповещения фиксируют параметры обстановки и передают сигналы."
+      },
+      {
+        id: 12,
+        blockIndex: 2,
+        blockName: "Блок 3. Установление соответствия",
+        type: "matching",
+        typeLabel: "Установление соответствия",
+        points: 3,
+        title: "Визуальный канал коммуникации ↔ Задача в ЧС",
+        prompt: "Сопоставьте элемент визуальной коммуникации с его практической ролью для слабослышащего участника.",
+        leftItems: [
+          "1) Предупреждающие знаки и цветовые/графические маркеры",
+          "2) Световые маячки / табло / экраны",
+          "3) Жесты и сигнальные карточки"
+        ],
+        rightOptions: [
+          "А) Быстрая передача команд и координация в группе без опоры на слух",
+          "Б) Мгновенное распознавание типа опасности и зоны риска",
+          "В) Визуальное дублирование сигнала тревоги и инструкций в помещении/на объекте"
+        ],
+        correctMap: [1, 2, 0],
+        explanation: "Знаки помогают мгновенно распознать тип опасности, световые табло/маячки — заметить тревогу и инструкции, а жесты и карточки — координировать действия группы."
+      },
+
+      // === БЛОК 4: Восстановление последовательности ===
+      {
+        id: 13,
+        blockIndex: 3,
+        blockName: "Блок 4. Восстановление последовательности",
+        type: "sequence",
+        typeLabel: "Восстановление последовательности",
+        points: 3,
+        title: "Действия при обнаружении признаков химического заражения",
+        prompt: "Расположите шаги в логическом порядке (от первого шага к завершающему) при выявлении химической опасности на открытой местности.",
+        steps: [
+          "Визуально оценить направление ветра, признаки облака/раздражения и подать сигнал группе",
+          "Защитить органы дыхания (СИЗОД или плотная/влажная ткань у дыхательных путей)",
+          "Выйти из опасной зоны перпендикулярно ветру на безопасное расстояние / возвышенность",
+          "Провести частичную санитарную обработку (снять верхнюю одежду при необходимости, промыть открытые участки/глаза, сообщить взрослым)"
+        ],
+        correctOrder: [0, 1, 2, 3],
+        explanation: "Сначала считываем обстановку и ветер, затем защищаем дыхание, уходим вбок от ветра на возвышенность, после чего проводим санобработку и информируем взрослых."
+      },
+      {
+        id: 14,
+        blockIndex: 3,
+        blockName: "Блок 4. Восстановление последовательности",
+        type: "sequence",
+        typeLabel: "Восстановление последовательности",
+        points: 2,
+        title: "Действия при попадании под радиоактивную пыль",
+        prompt: "Выстройте правильную последовательность действий при возвращении с улицы в условиях радиоактивного загрязнения.",
+        steps: [
+          "Зайти в укрытие или капитальное помещение, закрыть окна/двери и отключить вентиляцию",
+          "Снять верхнюю одежду в прихожей/тамбуре, изолировать её и выполнить гигиеническую обработку кожи и лица",
+          "Отслеживать официальные визуальные сообщения и оставаться внутри до разрешения на выход"
+        ],
+        correctOrder: [0, 1, 2],
+        explanation: "Сначала изолируем помещение от притока пыли, затем снимаем пыльную верхнюю одежду и проводим санитарную обработку, после чего ждём официальных визуальных указаний."
+      },
+      {
+        id: 15,
+        blockIndex: 3,
+        blockName: "Блок 4. Восстановление последовательности",
+        type: "sequence",
+        typeLabel: "Восстановление последовательности",
+        points: 2,
+        title: "Алгоритм «СТОП — СМОТРЮ — ДЕЙСТВУЮ»",
+        prompt: "Расставьте этапы универсального правила в правильном порядке.",
+        steps: [
+          "Остановиться на секунду, прервав автоматическую реакцию и суету",
+          "Просканировать глазами знаки, световые индикаторы, людей рядом, ветер и укрытия",
+          "Выполнить последовательность защитных действий и передать информацию ответственным взрослым"
+        ],
+        correctOrder: [0, 1, 2],
+        explanation: "Логика правила заложена в самом названии: «СТОП» (пауза) → «СМОТРЮ» (визуальный анализ) → «ДЕЙСТВУЮ» (защитные шаги и связь)."
+      },
+      {
+        id: 16,
+        blockIndex: 3,
+        blockName: "Блок 4. Восстановление последовательности",
+        type: "sequence",
+        typeLabel: "Восстановление последовательности",
+        points: 2,
+        title: "Действия при признаках инфекционного неблагополучия",
+        prompt: "Расположите шаги в правильном порядке при появлении симптомов недомогания в учебном коллективе.",
+        steps: [
+          "Заметить настораживающие симптомы у себя или одноклассника и прекратить тесный контакт",
+          "Надеть маску/респиратор, увеличить дистанцию и не прикасаться к лицу немытыми руками",
+          "Сообщить учителю/медработнику/родителям и соблюдать назначенный режим изоляции и гигиены"
+        ],
+        correctOrder: [0, 1, 2],
+        explanation: "Сначала фиксируем риск и разрываем тесный контакт, затем включаем барьерные меры и гигиену, после чего оперативно информируем взрослых и медиков."
+      },
+
+      // === БЛОК 5: Верно / Неверно с обоснованием ===
+      {
+        id: 17,
+        blockIndex: 4,
+        blockName: "Блок 5. Верно / Неверно с обоснованием",
+        type: "tf_explain",
+        typeLabel: "Верно / Неверно + обоснование",
+        points: 3,
+        title: "Оценка утверждения о запахе химических веществ",
+        prompt: "Утверждение: «Если опасный газ не имеет резкого запаха, то угрозы химического поражения нет». Верно ли это? Сформулируйте краткое обоснование.",
+        isTrue: false,
+        requiredConcepts: ["запах", "без запах", "не всегда", "обонян", "знак", "опасн", "признак"],
+        explanation: "Утверждение неверно: ряд опасных химических веществ не имеет выраженного запаха либо быстро притупляет обоняние, поэтому ориентироваться только на запах опасно."
+      },
+      {
+        id: 18,
+        blockIndex: 4,
+        blockName: "Блок 5. Верно / Неверно с обоснованием",
+        type: "tf_explain",
+        typeLabel: "Верно / Неверно + обоснование",
+        points: 3,
+        title: "Оценка утверждения о пыльной одежде при радиации",
+        prompt: "Утверждение: «При радиационной опасности достаточно один раз протереть руки сухой салфеткой, а верхнюю одежду можно оставить в жилой комнате рядом с кроватью». Верно ли это? Обоснуйте.",
+        isTrue: false,
+        requiredConcepts: ["пыл", "одежд", "смыт", "вод", "душ", "изолир", "загрязн", "сух"],
+        explanation: "Утверждение неверно: радиоактивная пыль остаётся на одежде и коже — одежду нужно снять и изолировать, а кожу и лицо тщательно вымыть водой (по возможности принять душ)."
+      },
+      {
+        id: 19,
+        blockIndex: 4,
+        blockName: "Блок 5. Верно / Неверно с обоснованием",
+        type: "tf_explain",
+        typeLabel: "Верно / Неверно + обоснование",
+        points: 3,
+        title: "Оценка утверждения о визуальных сигналах для слабослышащих",
+        prompt: "Утверждение: «Для слабослышащего человека визуальные сигналы тревоги и чёткие пиктограммы — не “запасной вариант”, а полноценный основной канал безопасности». Верно ли это? Обоснуйте.",
+        isTrue: true,
+        requiredConcepts: ["зрен", "визуал", "слух", "сигнал", "знак", "информац", "основн"],
+        explanation: "Утверждение верно: при ограничении слухового восприятия зрение, световые сигналы, знаки, жесты и наглядные инструкции обеспечивают быстрое и точное получение информации."
+      },
+      {
+        id: 20,
+        blockIndex: 4,
+        blockName: "Блок 5. Верно / Неверно с обоснованием",
+        type: "tf_explain",
+        typeLabel: "Верно / Неверно + обоснование",
+        points: 3,
+        title: "Оценка утверждения о гигиене при биологической угрозе",
+        prompt: "Утверждение: «При биологической угрозе мытьё рук в течение 5 секунд без мыла даёт такую же надёжную защиту, как полноценная гигиена и соблюдение санитарных правил». Верно ли это? Обоснуйте.",
+        isTrue: false,
+        requiredConcepts: ["мыл", "время", "секунд", "микрор", "вирус", "бактер", "недостат", "гигиен"],
+        explanation: "Утверждение неверно: кратковременное ополаскивание без мыла не удаляет эффективно микроорганизмы и загрязнения — необходимы полноценная гигиена, барьеры и санитарные правила."
+      },
+
+      // === БЛОК 6: Ситуационные кейсы (10 класс) ===
+      {
+        id: 21,
+        blockIndex: 5,
+        blockName: "Блок 6. Ситуационные кейсы",
+        type: "case",
+        typeLabel: "Аналитический кейс",
+        points: 4,
+        title: "Кейс 1. «Школьный кабинет и коридор»",
+        prompt: "В школе сработал визуальный световой сигнал тревоги, учитель жестом и карточкой показывает направление к укрытию, а часть учеников в коридоре растерялась. Опишите свой порядок действий как 10-классника и то, как вы поможете одноклассникам с нарушением слуха.",
+        keyGroups: [
+          ["останов", "спокой", "не паник", "стоп", "оцен"],
+          ["знак", "жест", "карточк", "свет", "укрыт", "маршрут", "направлен"],
+          ["помощ", "одноклассник", "групп", "взросл", "учител", "сопровожд"]
+        ],
+        modelAnswer: "Сохранить самообладание (принцип «СТОП — СМОТРЮ — ДЕЙСТВУЮ»), считать визуальный сигнал, жест и карточку учителя, организованно двигаться к укрытию без давки, помогая растерявшимся и слабослышащим одноклассникам ориентироваться по визуальным указателям и действиям группы."
+      },
+      {
+        id: 22,
+        blockIndex: 5,
+        blockName: "Блок 6. Ситуационные кейсы",
+        type: "case",
+        typeLabel: "Аналитический кейс",
+        points: 4,
+        title: "Кейс 2. «Ветер и рельеф»",
+        prompt: "На открытой местности поодаль заметен подозрительный туман и ощущается резкое раздражение глаз; ветер дует слева направо, справа находится низина, а слева-назад — возвышенность. Куда и почему правильно двигаться?",
+        keyGroups: [
+          ["дыхан", "ткань", "респиратор", "противогаз", "закрыт"],
+          ["перпендикуляр", "вбок", "ветер", "влево", "вперёд", "вперед"],
+          ["возвышенност", "вверх", "низин", "тяжел", "скаплива"]
+        ],
+        modelAnswer: "Защитить органы дыхания (СИЗОД или плотная/влажная ткань) и двигаться в сторону от шлейфа/ветра с выходом на возвышенность (вверх), избегая низины, где могут скапливаться тяжёлые токсичные пары/газы."
+      },
+      {
+        id: 23,
+        blockIndex: 5,
+        blockName: "Блок 6. Ситуационные кейсы",
+        type: "case",
+        typeLabel: "Аналитический кейс",
+        points: 4,
+        title: "Кейс 3. «Возвращение с улицы»",
+        prompt: "После прогулки в ветреную погоду при неблагоприятной радиационной обстановке вы зашли в квартиру. Какие критические ошибки нельзя допустить в первые 10 минут и что нужно сделать?",
+        keyGroups: [
+          ["одежд", "снять", "пыл", "изолир"],
+          ["мыт", "душ", "лиц", "рук", "кожа", "санитар"],
+          ["окн", "двер", "вентиляц", "закрыт", "гермет", "сообщен"]
+        ],
+        modelAnswer: "Нельзя оставлять пыльную верхнюю одежду в жилых комнатах, трогать лицо/еду немытыми руками, держать открытыми окна/вентиляцию или выходить без разрешающих сообщений. Нужно закрыть контур помещения, снять и изолировать верхнюю одежду, провести санитарную обработку кожи/лица и следить за официальными сообщениями."
+      },
+      {
+        id: 24,
+        blockIndex: 5,
+        blockName: "Блок 6. Ситуационные кейсы",
+        type: "case",
+        typeLabel: "Аналитический кейс",
+        points: 4,
+        title: "Кейс 4. «Проектирование памятки»",
+        prompt: "Вам нужно за 3 коротких блока объяснить сверстникам разницу между Р, Х и Б без «стены текста» и запугивания. Какие ключевые образы и действия вы заложите в каждый блок?",
+        keyGroups: [
+          ["радиац", "укрыт", "стен", "расстоян", "пыл", "гермет"],
+          ["хим", "дыхан", "ветер", "возвышен", "газ", "ткань"],
+          ["биолог", "гигиен", "руки", "дистанц", "маск", "микроБ", "симптом", "барьер"]
+        ],
+        modelAnswer: "Блок Р (Радиация): знак радиации, образы укрытия/стены/дистанции — закрыть помещение, снять пыльную одежду, провести санобработку. Блок Х (Химия): знаки химопасности/тумана — защитить дыхание, выйти вбок от ветра на возвышенность, промыть кожу/глаза. Блок Б (Биология): знак биоопасности — «барьер чистоты» (СИЗОД, мытьё рук, дистанция, контроль симптомов и обращение к взрослым)."
+      }
+    ];
+
+    /**
+     * Адекватная шкала оценивания для 10 класса:
+     * >= 85% -> 5 («Отлично»)
+     * >= 68% -> 4 («Хорошо»)
+     * >= 50% -> 3 («Удовлетворительно»)
+     * <  50% -> 2 («Неудовлетворительно»)
+     */
+    function calculateGrade(percent) {
+      if (percent >= 85) {
+        return {
+          grade: 5,
+          label: "Отлично (5)",
+          badgeClass: "bg-emerald-500/15 border-emerald-400/35 text-emerald-300",
+          comment: "Высокий уровень подготовки для 10 класса: вы уверенно считываете визуальные коды, анализируете условия среды и выстраиваете верные алгоритмы радиационной, химической и биологической защиты."
+        };
+      }
+      if (percent >= 68) {
+        return {
+          grade: 4,
+          label: "Хорошо (4)",
+          badgeClass: "bg-sky-500/15 border-sky-400/35 text-sky-300",
+          comment: "Уверенный результат: основные алгоритмы РХБЗ и логика визуальной безопасности усвоены. Обратите внимание на детали в ситуационных кейсах и границах применения отдельных средств защиты."
+        };
+      }
+      if (percent >= 50) {
+        return {
+          grade: 3,
+          label: "Удовлетворительно (3)",
+          badgeClass: "bg-amber-500/15 border-amber-400/35 text-amber-300",
+          comment: "Базовые ориентиры усвоены, но требуется дополнительная проработка алгоритмов действий (направление относительно ветра/рельефа, санитарная обработка и обоснование решений)."
+        };
+      }
+      return {
+        grade: 2,
+        label: "Неудовлетворительно (2)",
+        badgeClass: "bg-rose-500/15 border-rose-400/35 text-rose-300",
+        comment: "Материал по РХБЗ требует повторного изучения по конспекту и презентации. Разберите пошагово признаки угроз Р, Х и Б, правила защиты дыхания/кожи и алгоритм «СТОП — СМОТРЮ — ДЕЙСТВУЮ»."
+      };
+    }
+
+    // Состояние приложения
+    const state = {
+      student: { lastName: "", firstName: "", className: "" },
+      currentIndex: 0,
+      answeredCount: 0,
+      earnedPoints: 0,
+      totalPoints: QUESTIONS.reduce((sum, q) => sum + q.points, 0),
+      blockStats: Array.from({ length: 6 }, () => ({ earned: 0, max: 0, count: 0 })),
+      currentSubmitted: false,
+      startTime: null,
+      endTime: null
+    };
+
+    // Инициализируем максимальные баллы по блокам
+    QUESTIONS.forEach((q) => {
+      state.blockStats[q.blockIndex].max += q.points;
+    });
+
+    // DOM-элементы
+    const elStartScreen = document.getElementById("start-screen");
+    const elQuizScreen = document.getElementById("quiz-screen");
+    const elResultScreen = document.getElementById("result-screen");
+    const elProgressWrapper = document.getElementById("progress-wrapper");
+    const elQuestionCounter = document.getElementById("question-counter");
+    const elBlockLabel = document.getElementById("block-label");
+    const elProgressBarFill = document.getElementById("progress-bar-fill");
+    const elStudentBadge = document.getElementById("student-badge");
+
+    const elRegForm = document.getElementById("registration-form");
+    const elFormError = document.getElementById("form-error");
+
+    const elTypeBadge = document.getElementById("q-type-badge");
+    const elPointsBadge = document.getElementById("q-points-badge");
+    const elQTitle = document.getElementById("q-title");
+    const elQPrompt = document.getElementById("q-prompt");
+    const elQInteraction = document.getElementById("q-interaction");
+    const elQValidationMsg = document.getElementById("q-validation-msg");
+    const elQFeedback = document.getElementById("q-feedback");
+    const elBtnSubmit = document.getElementById("btn-submit-answer");
+    const elBtnNext = document.getElementById("btn-next-question");
+    const elBtnNextLabel = document.getElementById("btn-next-label");
+
+    const elShield = document.getElementById("security-shield");
+    const elShieldReason = document.getElementById("shield-reason");
+    const elBtnResumeShield = document.getElementById("btn-resume-shield");
+
+    // === ЗАЩИТА ОТ КОПИРОВАНИЯ И ПОПЫТОК СКРИНШОТА ===
+    function triggerSecurityShield(reasonText) {
+      // Включаем щит только во время активного прохождения теста
+      const isQuizActive = !elQuizScreen.classList.contains("hidden");
+      if (!isQuizActive) return;
+
+      document.body.classList.add("security-blurred");
+      if (reasonText) {
+        elShieldReason.textContent = reasonText;
+      }
+      elShield.classList.add("active");
+    }
+
+    function hideSecurityShield() {
+      elShield.classList.remove("active");
+      document.body.classList.remove("security-blurred");
+    }
+
+    elBtnResumeShield.addEventListener("click", hideSecurityShield);
+
+    // Запрет контекстного меню (ПКМ)
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      triggerSecurityShield("Контекстное меню и копирование отключены на время тестирования.");
+    });
+
+    // Запрет событий копирования / вырезания / перетаскивания
+    ["copy", "cut", "dragstart"].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (evtName === "cut" && (activeTag === "INPUT" || activeTag === "TEXTAREA")) return;
+        e.preventDefault();
+        triggerSecurityShield("Копирование материалов теста запрещено.");
+      });
+    });
+
+    // Перехват горячих клавиш (Ctrl/Cmd + C, X, A, U, S, P, PrintScreen, F12)
+    document.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+      if (e.key === "PrintScreen" || key === "printscreen") {
+        e.preventDefault();
+        triggerSecurityShield("Обнаружена попытка сделать снимок экрана (PrintScreen). Вернитесь к выполнению задания.");
+        return;
+      }
+
+      if (e.key === "F12" || (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key))) {
+        e.preventDefault();
+        triggerSecurityShield("Инструменты разработчика и инспектирование страницы ограничены.");
+        return;
+      }
+
+      if (ctrlOrMeta && ["c", "x", "a", "u", "s", "p"].includes(key)) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isInputField = activeTag === "INPUT" || activeTag === "TEXTAREA";
+        if (key === "c" && !isInputField) {
+          e.preventDefault();
+          triggerSecurityShield("Копирование текста (Ctrl+C / Cmd+C) заблокировано.");
+        } else if (key !== "c") {
+          e.preventDefault();
+          triggerSecurityShield("Данная комбинация клавиш ограничена в режиме теста.");
+        }
+      }
+    });
+
+    // Реакция на PrintScreen при отпускании клавиши
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "PrintScreen" || e.key.toLowerCase() === "printscreen") {
+        triggerSecurityShield("Снимок экрана зафиксирован системой защиты. Продолжите выполнение теста.");
+      }
+    });
+
+    // Скрытие / размытие при переключении вкладки или потере фокуса окна во время теста
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !elQuizScreen.classList.contains("hidden")) {
+        triggerSecurityShield("Вы переключились с вкладки теста. Контент скрыт до возвращения в окно.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (!elQuizScreen.classList.contains("hidden")) {
+        triggerSecurityShield("Окно теста потеряло фокус (возможен переход в другое приложение или съёмка экрана).");
+      }
+    });
+
+    // === РЕГИСТРАЦИЯ УЧЕНИКА ===
+    elRegForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const lastName = document.getElementById("lastName").value.trim();
+      const firstName = document.getElementById("firstName").value.trim();
+      const className = document.getElementById("className").value.trim();
+
+      if (!lastName || !firstName || !className) {
+        elFormError.textContent = "Пожалуйста, заполните все обязательные поля: Фамилия, Имя и Класс.";
+        elFormError.classList.remove("hidden");
+        return;
+      }
+
+      elFormError.classList.add("hidden");
+      state.student = { lastName, firstName, className };
+      state.startTime = new Date();
+
+      elStudentBadge.textContent = `${lastName} ${firstName} • ${className}`;
+      elStudentBadge.classList.remove("hidden");
+
+      elStartScreen.classList.add("hidden");
+      elQuizScreen.classList.remove("hidden");
+      elProgressWrapper.classList.remove("hidden");
+
+      renderQuestion(0);
+    });
+
+    // === ОТРИСОВКА ТЕКУЩЕГО ВОПРОСА ===
+    let seqCurrentOrder = [];
+
+    function renderQuestion(index) {
+      state.currentIndex = index;
+      state.currentSubmitted = false;
+
+      const q = QUESTIONS[index];
+      elQuestionCounter.textContent = `Вопрос ${index + 1} из ${QUESTIONS.length}`;
+      elBlockLabel.textContent = q.blockName;
+      elProgressBarFill.style.width = `${((index + 1) / QUESTIONS.length) * 100}%`;
+
+      elTypeBadge.textContent = q.typeLabel;
+      elPointsBadge.textContent = `Максимум: ${q.points} ${pluralPoints(q.points)}`;
+      elQTitle.textContent = `${q.id}. ${q.title}`;
+      elQPrompt.textContent = q.prompt;
+
+      elQValidationMsg.classList.add("hidden");
+      elQFeedback.classList.add("hidden");
+      elBtnSubmit.classList.remove("hidden");
+      elBtnSubmit.disabled = false;
+      elBtnNext.classList.add("hidden");
+
+      elQInteraction.innerHTML = "";
+
+      if (q.type === "single") {
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.idx = idx;
+          btn.className = "option-card w-full text-left p-4 rounded-xl flex items-start gap-3.5 cursor-pointer";
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-full border border-slate-400/50 flex items-center justify-center text-xs font-semibold text-slate-300 shrink-0 mt-0.5 radio-dot">
+              ${String.fromCharCode(1040 + idx)}
+            </span>
+            <span class="text-sm text-slate-200 leading-relaxed">${escapeHtml(optText)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (state.currentSubmitted) return;
+            elQInteraction.querySelectorAll(".option-card").forEach((el) => {
+              el.classList.remove("selected");
+              el.querySelector(".radio-dot").classList.remove("bg-sky-500", "border-sky-400", "text-white");
+            });
+            btn.classList.add("selected");
+            const dot = btn.querySelector(".radio-dot");
+            dot.classList.add("bg-sky-500", "border-sky-400", "text-white");
+          });
+          elQInteraction.appendChild(btn);
+        });
+      }
+
+      if (q.type === "multiple") {
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.idx = idx;
+          btn.dataset.checked = "false";
+          btn.className = "option-card w-full text-left p-4 rounded-xl flex items-start gap-3.5 cursor-pointer";
+          btn.innerHTML = `
+            <span class="w-5 h-5 rounded-md border border-slate-400/50 flex items-center justify-center text-xs font-bold text-transparent shrink-0 mt-0.5 check-box">
+              ✓
+            </span>
+            <span class="text-sm text-slate-200 leading-relaxed">${escapeHtml(optText)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (state.currentSubmitted) return;
+            const isChecked = btn.dataset.checked === "true";
+            const nextState = !isChecked;
+            btn.dataset.checked = String(nextState);
+            btn.classList.toggle("selected", nextState);
+            const box = btn.querySelector(".check-box");
+            if (nextState) {
+              box.classList.add("bg-sky-500", "border-sky-400", "text-white");
+              box.classList.remove("text-transparent");
+            } else {
+              box.classList.remove("bg-sky-500", "border-sky-400", "text-white");
+              box.classList.add("text-transparent");
+            }
+          });
+          elQInteraction.appendChild(btn);
+        });
+      }
+
+      if (q.type === "matching") {
+        q.leftItems.forEach((leftText, lIdx) => {
+          const row = document.createElement("div");
+          row.className = "p-4 rounded-xl bg-slate-900/70 border border-white/10 grid grid-cols-1 md:grid-cols-12 gap-3 items-center";
+
+          const leftCol = document.createElement("div");
+          leftCol.className = "md:col-span-6 text-sm font-medium text-slate-200 leading-snug";
+          leftCol.textContent = leftText;
+
+          const rightCol = document.createElement("div");
+          rightCol.className = "md:col-span-6";
+
+          const select = document.createElement("select");
+          select.dataset.leftIdx = lIdx;
+          select.className = "match-select w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs sm:text-sm focus:border-sky-400 focus:outline-none";
+
+          const defaultOpt = document.createElement("option");
+          defaultOpt.value = "";
+          defaultOpt.textContent = "— Выберите соответствие —";
+          select.appendChild(defaultOpt);
+
+          q.rightOptions.forEach((rText, rIdx) => {
+            const opt = document.createElement("option");
+            opt.value = String(rIdx);
+            opt.textContent = rText;
+            select.appendChild(opt);
+          });
+
+          rightCol.appendChild(select);
+          row.appendChild(leftCol);
+          row.appendChild(rightCol);
+          elQInteraction.appendChild(row);
+        });
+      }
+
+      if (q.type === "sequence") {
+        // Перемешиваем индексы так, чтобы порядок точно не совпал с эталоном сразу
+        seqCurrentOrder = q.steps.map((_, i) => i);
+        for (let i = seqCurrentOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [seqCurrentOrder[i], seqCurrentOrder[j]] = [seqCurrentOrder[j], seqCurrentOrder[i]];
+        }
+        const isAlreadySorted = seqCurrentOrder.every((val, idx) => val === q.correctOrder[idx]);
+        if (isAlreadySorted && seqCurrentOrder.length > 1) {
+          [seqCurrentOrder[0], seqCurrentOrder[1]] = [seqCurrentOrder[1], seqCurrentOrder[0]];
+        }
+        renderSequenceList(q);
+      }
+
+      if (q.type === "tf_explain") {
+        elQInteraction.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <button type="button" data-tf="true" class="tf-btn option-card p-4 rounded-xl text-center font-semibold text-sm text-slate-200 cursor-pointer">
+              Верно
+            </button>
+            <button type="button" data-tf="false" class="tf-btn option-card p-4 rounded-xl text-center font-semibold text-sm text-slate-200 cursor-pointer">
+              Неверно
+            </button>
+          </div>
+          <div>
+            <label for="tf-reason-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Краткое обоснование ответа (обязательно)
+            </label>
+            <textarea
+              id="tf-reason-input"
+              rows="3"
+              placeholder="Поясните кратко, почему утверждение верно или неверно..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm"
+            ></textarea>
+          </div>
+        `;
+
+        elQInteraction.querySelectorAll(".tf-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (state.currentSubmitted) return;
+            elQInteraction.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+        });
+      }
+
+      if (q.type === "case") {
+        elQInteraction.innerHTML = `
+          <div>
+            <label for="case-answer-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Ваш развёрнутый аналитический ответ (10 класс)
+            </label>
+            <textarea
+              id="case-answer-input"
+              rows="5"
+              placeholder="Опишите последовательность действий, учёт факторов среды/визуальных сигналов и логику решения..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm leading-relaxed"
+            ></textarea>
+          </div>
+        `;
+      }
+    }
+
+    function renderSequenceList(q) {
+      elQInteraction.innerHTML = "";
+      seqCurrentOrder.forEach((stepIdx, posIdx) => {
+        const item = document.createElement("div");
+        item.className = "p-3.5 sm:p-4 rounded-xl bg-slate-900/75 border border-white/10 flex items-center justify-between gap-3";
+
+        const leftPart = document.createElement("div");
+        leftPart.className = "flex items-start gap-3";
+        leftPart.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            ${posIdx + 1}
+          </span>
+          <span class="text-sm text-slate-200 leading-relaxed">${escapeHtml(q.steps[stepIdx])}</span>
+        `;
+
+        const controls = document.createElement("div");
+        controls.className = "flex flex-col gap-1 shrink-0";
+
+        const btnUp = document.createElement("button");
+        btnUp.type = "button";
+        btnUp.title = "Переместить выше";
+        btnUp.disabled = state.currentSubmitted || posIdx === 0;
+        btnUp.className = "px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-semibold cursor-pointer";
+        btnUp.textContent = "▲";
+        btnUp.addEventListener("click", () => {
+          [seqCurrentOrder[posIdx - 1], seqCurrentOrder[posIdx]] = [seqCurrentOrder[posIdx], seqCurrentOrder[posIdx - 1]];
+          renderSequenceList(q);
+        });
+
+        const btnDown = document.createElement("button");
+        btnDown.type = "button";
+        btnDown.title = "Переместить ниже";
+        btnDown.disabled = state.currentSubmitted || posIdx === seqCurrentOrder.length - 1;
+        btnDown.className = "px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-semibold cursor-pointer";
+        btnDown.textContent = "▼";
+        btnDown.addEventListener("click", () => {
+          [seqCurrentOrder[posIdx], seqCurrentOrder[posIdx + 1]] = [seqCurrentOrder[posIdx + 1], seqCurrentOrder[posIdx]];
+          renderSequenceList(q);
+        });
+
+        controls.appendChild(btnUp);
+        controls.appendChild(btnDown);
+
+        item.appendChild(leftPart);
+        item.appendChild(controls);
+        elQInteraction.appendChild(item);
+      });
+    }
+
+    // === ПРОВЕРКА ОТВЕТА ===
+    elBtnSubmit.addEventListener("click", () => {
+      if (state.currentSubmitted) return;
+      const q = QUESTIONS[state.currentIndex];
+      elQValidationMsg.classList.add("hidden");
+
+      let earned = 0;
+      let status = "incorrect"; // "correct" | "partial" | "incorrect"
+      let extraInfo = "";
+
+      if (q.type === "single") {
+        const selectedCard = elQInteraction.querySelector(".option-card.selected");
+        if (!selectedCard) {
+          showValidation("Выберите один вариант ответа.");
+          return;
+        }
+        const chosen = Number(selectedCard.dataset.idx);
+        if (chosen === q.correctIndex) {
+          earned = q.points;
+          status = "correct";
+        }
+      }
+
+      if (q.type === "multiple") {
+        const selectedCards = Array.from(elQInteraction.querySelectorAll('.option-card[data-checked="true"]'));
+        if (selectedCards.length === 0) {
+          showValidation("Отметьте хотя бы один вариант ответа.");
+          return;
+        }
+        const chosenSet = new Set(selectedCards.map((c) => Number(c.dataset.idx)));
+        const correctSet = new Set(q.correctIndices);
+
+        // Частичный балл: если нет ложных выборов, даём пропорционально доле верных
+        let hitCount = 0;
+        let falseCount = 0;
+        chosenSet.forEach((val) => {
+          if (correctSet.has(val)) hitCount++;
+          else falseCount++;
+        });
+
+        if (falseCount === 0 && hitCount === correctSet.size) {
+          earned = q.points;
+          status = "correct";
+        } else if (falseCount === 0 && hitCount > 0) {
+          earned = Math.max(0.5, Number(((hitCount / correctSet.size) * q.points).toFixed(1)));
+          status = "partial";
+        }
+      }
+
+      if (q.type === "matching") {
+        const selects = Array.from(elQInteraction.querySelectorAll(".match-select"));
+        if (selects.some((s) => s.value === "")) {
+          showValidation("Укажите соответствие для каждого пункта слева.");
+          return;
+        }
+        let matches = 0;
+        selects.forEach((s) => {
+          const lIdx = Number(s.dataset.leftIdx);
+          const rIdx = Number(s.value);
+          if (q.correctMap[lIdx] === rIdx) matches++;
+        });
+
+        if (matches === q.leftItems.length) {
+          earned = q.points;
+          status = "correct";
+        } else if (matches > 0) {
+          earned = Number(((matches / q.leftItems.length) * q.points).toFixed(1));
+          status = "partial";
+        }
+        extraInfo = `<div class="text-xs text-slate-300 mt-2">Совпадений: <strong>${matches} из ${q.leftItems.length}</strong>.</div>`;
+      }
+
+      if (q.type === "sequence") {
+        let exactPositions = 0;
+        seqCurrentOrder.forEach((stepIdx, pos) => {
+          if (q.correctOrder[pos] === stepIdx) exactPositions++;
+        });
+        if (exactPositions === q.correctOrder.length) {
+          earned = q.points;
+          status = "correct";
+        } else if (exactPositions >= 2) {
+          earned = Number(((exactPositions / q.correctOrder.length) * q.points).toFixed(1));
+          status = "partial";
+        }
+        const rightOrderText = q.correctOrder
+          .map((idx, i) => `${i + 1}) ${q.steps[idx]}`)
+          .join(" → ");
+        extraInfo = `<div class="text-xs text-slate-300 mt-2">Эталонный порядок: <strong>${escapeHtml(rightOrderText)}</strong></div>`;
+      }
+
+      if (q.type === "tf_explain") {
+        const selectedTf = elQInteraction.querySelector(".tf-btn.selected");
+        const reasonText = document.getElementById("tf-reason-input").value.trim();
+        if (!selectedTf) {
+          showValidation("Выберите «Верно» или «Неверно».");
+          return;
+        }
+        if (reasonText.length < 8) {
+          showValidation("Напишите краткое обоснование (не менее 8 символов).");
+          return;
+        }
+
+        const chosenBool = selectedTf.dataset.tf === "true";
+        const isChoiceRight = chosenBool === q.isTrue;
+        const lowerReason = reasonText.toLowerCase();
+        const conceptHits = q.requiredConcepts.filter((kw) => lowerReason.includes(kw)).length;
+
+        if (isChoiceRight && conceptHits >= 1) {
+          earned = q.points;
+          status = "correct";
+        } else if (isChoiceRight) {
+          earned = Number((q.points * 0.65).toFixed(1));
+          status = "partial";
+          extraInfo = `<div class="text-xs text-amber-200/90 mt-2">Выбор верный, но обоснование стоит дополнить ключевыми понятиями темы.</div>`;
+        } else {
+          earned = 0;
+          status = "incorrect";
+        }
+      }
+
+      if (q.type === "case") {
+        const caseText = document.getElementById("case-answer-input").value.trim();
+        if (caseText.length < 20) {
+          showValidation("Раскройте ответ по кейсу подробнее (не менее 20 символов).");
+          return;
+        }
+
+        const lowerCase = caseText.toLowerCase();
+        let matchedGroups = 0;
+        q.keyGroups.forEach((group) => {
+          if (group.some((token) => lowerCase.includes(token))) {
+            matchedGroups++;
+          }
+        });
+
+        const ratio = matchedGroups / q.keyGroups.length;
+        if (matchedGroups === q.keyGroups.length && caseText.length >= 45) {
+          earned = q.points;
+          status = "correct";
+        } else if (matchedGroups >= 2) {
+          earned = Number((ratio * q.points).toFixed(1));
+          status = "partial";
+        } else if (matchedGroups === 1 || caseText.length >= 40) {
+          earned = Number((q.points * 0.35).toFixed(1));
+          status = "partial";
+        } else {
+          earned = 0;
+          status = "incorrect";
+        }
+
+        extraInfo = `
+          <div class="text-xs text-slate-300 mt-2 p-3 rounded-xl bg-slate-900/70 border border-white/10">
+            <span class="font-semibold text-sky-300">Ориентир ответа (10 класс):</span> ${escapeHtml(q.modelAnswer)}
+          </div>
+        `;
+      }
+
+      // Фиксируем результат шага
+      state.currentSubmitted = true;
+      state.answeredCount += 1;
+      state.earnedPoints = Number((state.earnedPoints + earned).toFixed(1));
+      state.blockStats[q.blockIndex].earned = Number((state.blockStats[q.blockIndex].earned + earned).toFixed(1));
+      state.blockStats[q.blockIndex].count += 1;
+
+      // Блокируем интерактивные элементы текущего вопроса
+      elQInteraction.querySelectorAll("button, select, textarea").forEach((el) => {
+        el.disabled = true;
+      });
+
+      // Отображаем обратную связь
+      let fbClass = "bg-rose-500/10 border-rose-400/30 text-rose-100";
+      let fbTitle = `Ответ неполный или неверный • Начислено: ${earned} из ${q.points} б.`;
+      if (status === "correct") {
+        fbClass = "bg-emerald-500/10 border-emerald-400/30 text-emerald-100";
+        fbTitle = `Верно • Начислено: ${earned} из ${q.points} б.`;
+      } else if (status === "partial") {
+        fbClass = "bg-amber-500/10 border-amber-400/30 text-amber-100";
+        fbTitle = `Частично верно • Начислено: ${earned} из ${q.points} б.`;
+      }
+
+      elQFeedback.className = `mb-6 p-4 sm:p-5 rounded-2xl border ${fbClass} fade-in`;
+      elQFeedback.innerHTML = `
+        <div class="font-semibold text-sm mb-1.5">${fbTitle}</div>
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(q.explanation)}</p>
+        ${extraInfo}
+      `;
+      elQFeedback.classList.remove("hidden");
+
+      elBtnSubmit.classList.add("hidden");
+      elBtnNext.classList.remove("hidden");
+      elBtnNextLabel.textContent = state.currentIndex === QUESTIONS.length - 1 ? "Подвести итоги" : "Следующий вопрос";
+    });
+
+    function showValidation(msg) {
+      elQValidationMsg.textContent = msg;
+      elQValidationMsg.classList.remove("hidden");
+    }
+
+    // === ПЕРЕХОД К СЛЕДУЮЩЕМУ ВОПРОСУ ИЛИ ИТОГАМ ===
+    elBtnNext.addEventListener("click", () => {
+      if (!state.currentSubmitted) return;
+      if (state.currentIndex + 1 < QUESTIONS.length) {
+        renderQuestion(state.currentIndex + 1);
+      } else {
+        showResultsScreen();
+      }
+    });
+
+    function showResultsScreen() {
+      state.endTime = new Date();
+      elQuizScreen.classList.add("hidden");
+      elProgressWrapper.classList.add("hidden");
+      elResultScreen.classList.remove("hidden");
+
+      const percent = Math.round((state.earnedPoints / state.totalPoints) * 100);
+      const gradeInfo = calculateGrade(percent);
+
+      const gradePill = document.getElementById("res-grade-pill");
+      gradePill.className = `px-4 py-2.5 rounded-2xl border text-center shrink-0 ${gradeInfo.badgeClass}`;
+      gradePill.innerHTML = `
+        <div class="text-[11px] uppercase tracking-wider opacity-80">Итоговая оценка</div>
+        <div class="text-lg font-bold">${gradeInfo.label}</div>
+      `;
+
+      document.getElementById("res-student-name").textContent = `${state.student.lastName} ${state.student.firstName}`;
+      document.getElementById("res-student-class").textContent = `Класс: ${state.student.className}`;
+      document.getElementById("res-questions-count").textContent = `${QUESTIONS.length} из ${QUESTIONS.length}`;
+      document.getElementById("res-answered-detail").textContent = `Выдано и проверено вопросов: ${state.answeredCount} / ${QUESTIONS.length}`;
+      document.getElementById("res-score-percent").textContent = `${state.earnedPoints} / ${state.totalPoints} б. (${percent}%)`;
+
+      const formattedDate = state.endTime.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("res-timestamp").textContent = `Дата и время: ${formattedDate}`;
+
+      const blocksGrid = document.getElementById("res-blocks-grid");
+      blocksGrid.innerHTML = "";
+      const blockTitles = [
+        "1. Выбор одного ответа",
+        "2. Множественный выбор",
+        "3. Соответствие",
+        "4. Последовательность",
+        "5. Верно / Неверно",
+        "6. Ситуационные кейсы"
+      ];
+
+      state.blockStats.forEach((b, idx) => {
+        const bPct = b.max > 0 ? Math.round((b.earned / b.max) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-900/65 border border-white/10";
+        card.innerHTML = `
+          <div class="text-xs font-semibold text-slate-200 mb-1">${blockTitles[idx]}</div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>${b.earned} / ${b.max} б.</span>
+            <span class="font-semibold text-sky-300">${bPct}%</span>
+          </div>
+        `;
+        blocksGrid.appendChild(card);
+      });
+
+      document.getElementById("res-comment").textContent = gradeInfo.comment;
+    }
+
+    // === ПОВТОРНОЕ ПРОХОЖДЕНИЕ ===
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      state.currentIndex = 0;
+      state.answeredCount = 0;
+      state.earnedPoints = 0;
+      state.currentSubmitted = false;
+      state.blockStats.forEach((b) => {
+        b.earned = 0;
+        b.count = 0;
+      });
+      hideSecurityShield();
+      elResultScreen.classList.add("hidden");
+      elStartScreen.classList.remove("hidden");
+    });
+
+    // Вспомогательные функции
+    function pluralPoints(n) {
+      if (n % 10 === 1 && n % 100 !== 11) return "балл";
+      if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return "балла";
+      return "баллов";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
